@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Darji - Mechanics directory API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: storage
+    description: File storage
+  - name: mechanics
+    description: Mechanics directory
+  - name: reports
+    description: Breakdown reports
+  - name: staff
+    description: Staff and roles management
+  - name: stats
+    description: Aggregated stats
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,469 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      operationId: getCurrentAuthUser
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Auth user state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetCurrentAuthUserResponse"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrlBody"
+      responses:
+        "200":
+          description: Upload URL granted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestUploadUrlResponse"
+
+  /mechanics:
+    get:
+      operationId: listMechanics
+      tags: [mechanics]
+      summary: List mechanics with optional filters
+      parameters:
+        - name: vehicleType
+          in: query
+          required: false
+          schema: { type: string }
+        - name: specialty
+          in: query
+          required: false
+          schema: { type: string }
+        - name: online
+          in: query
+          required: false
+          schema: { type: boolean }
+        - name: search
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of mechanics
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Mechanic" }
+    post:
+      operationId: createMechanic
+      tags: [mechanics]
+      summary: Create a new mechanic (staff only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateMechanicBody" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mechanic" }
+
+  /mechanics/{id}:
+    get:
+      operationId: getMechanic
+      tags: [mechanics]
+      summary: Get a mechanic by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Mechanic
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mechanic" }
+    patch:
+      operationId: updateMechanic
+      tags: [mechanics]
+      summary: Update a mechanic (staff only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateMechanicBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mechanic" }
+    delete:
+      operationId: deleteMechanic
+      tags: [mechanics]
+      summary: Delete a mechanic (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /mechanics/{id}/status:
+    patch:
+      operationId: setMechanicStatus
+      tags: [mechanics]
+      summary: Toggle mechanic online status (staff only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetMechanicStatusBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Mechanic" }
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List breakdown reports (staff only)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Report" }
+    post:
+      operationId: createReport
+      tags: [reports]
+      summary: Submit a breakdown report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateReportBody" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Report" }
+
+  /reports/{id}:
+    patch:
+      operationId: updateReport
+      tags: [reports]
+      summary: Update a report status (staff only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateReportBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Report" }
+    delete:
+      operationId: deleteReport
+      tags: [reports]
+      summary: Delete a report (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  /staff:
+    get:
+      operationId: listStaff
+      tags: [staff]
+      summary: List staff and known users (owner only)
+      responses:
+        "200":
+          description: Users with roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/StaffUser" }
+
+  /staff/role:
+    post:
+      operationId: setStaffRole
+      tags: [staff]
+      summary: Promote or demote a user (owner only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SetStaffRoleBody" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffUser" }
+
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Dashboard overview counts
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StatsOverview" }
+
 components:
   schemas:
     HealthStatus:
       type: object
       properties:
+        status: { type: string }
+      required: [status]
+
+    AuthUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, nullable: true }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        profileImageUrl: { type: string, nullable: true }
+        role:
+          type: string
+          enum: [owner, supervisor, user]
+      required: [id, role]
+
+    GetCurrentAuthUserResponse:
+      type: object
+      properties:
+        isAuthenticated: { type: boolean }
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+      required: [isAuthenticated]
+
+    RequestUploadUrlBody:
+      type: object
+      properties:
+        name: { type: string }
+        size: { type: integer }
+        contentType: { type: string }
+      required: [name, size, contentType]
+
+    RequestUploadUrlResponse:
+      type: object
+      properties:
+        uploadURL: { type: string }
+        objectPath: { type: string }
+      required: [uploadURL, objectPath]
+
+    Mechanic:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string, nullable: true }
+        addressText: { type: string }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        vehicleTypes:
+          type: array
+          items: { type: string }
+        specialties:
+          type: array
+          items: { type: string }
+        workingHours: { type: string, nullable: true }
+        rating: { type: number, nullable: true }
+        notes: { type: string, nullable: true }
+        photoUrl: { type: string, nullable: true }
+        isOnline: { type: boolean }
+        lastSeen: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, name, phone, addressText, vehicleTypes, specialties, isOnline, createdAt]
+
+    CreateMechanicBody:
+      type: object
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string, nullable: true }
+        addressText: { type: string }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        vehicleTypes:
+          type: array
+          items: { type: string }
+        specialties:
+          type: array
+          items: { type: string }
+        workingHours: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        photoUrl: { type: string, nullable: true }
+        isOnline: { type: boolean, default: false }
+      required: [name, phone, addressText, vehicleTypes, specialties]
+
+    UpdateMechanicBody:
+      type: object
+      properties:
+        name: { type: string }
+        phone: { type: string }
+        whatsapp: { type: string, nullable: true }
+        addressText: { type: string }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+        vehicleTypes:
+          type: array
+          items: { type: string }
+        specialties:
+          type: array
+          items: { type: string }
+        workingHours: { type: string, nullable: true }
+        notes: { type: string, nullable: true }
+        photoUrl: { type: string, nullable: true }
+        isOnline: { type: boolean }
+
+    SetMechanicStatusBody:
+      type: object
+      properties:
+        isOnline: { type: boolean }
+      required: [isOnline]
+
+    Report:
+      type: object
+      properties:
+        id: { type: integer }
+        reporterName: { type: string }
+        reporterPhone: { type: string }
+        vehicleType: { type: string }
+        description: { type: string }
+        photoUrl: { type: string, nullable: true }
+        addressText: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
         status:
           type: string
-      required:
-        - status
+          enum: [pending, in_progress, resolved, cancelled]
+        mechanicId: { type: integer, nullable: true }
+        createdAt: { type: string, format: date-time }
+      required: [id, reporterName, reporterPhone, vehicleType, description, status, createdAt]
 
+    CreateReportBody:
+      type: object
+      properties:
+        reporterName: { type: string }
+        reporterPhone: { type: string }
+        vehicleType: { type: string }
+        description: { type: string }
+        photoUrl: { type: string, nullable: true }
+        addressText: { type: string, nullable: true }
+        latitude: { type: number, nullable: true }
+        longitude: { type: number, nullable: true }
+      required: [reporterName, reporterPhone, vehicleType, description]
+
+    UpdateReportBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, in_progress, resolved, cancelled]
+        mechanicId: { type: integer, nullable: true }
+
+    StaffUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, nullable: true }
+        firstName: { type: string, nullable: true }
+        lastName: { type: string, nullable: true }
+        profileImageUrl: { type: string, nullable: true }
+        role:
+          type: string
+          enum: [owner, supervisor, user]
+        createdAt: { type: string, format: date-time }
+      required: [id, role, createdAt]
+
+    SetStaffRoleBody:
+      type: object
+      properties:
+        userId: { type: string }
+        role:
+          type: string
+          enum: [supervisor, user]
+      required: [userId, role]
+
+    StatsOverview:
+      type: object
+      properties:
+        totalMechanics: { type: integer }
+        onlineMechanics: { type: integer }
+        pendingReports: { type: integer }
+        resolvedReports: { type: integer }
+        topVehicleTypes:
+          type: array
+          items:
+            type: object
+            properties:
+              vehicleType: { type: string }
+              count: { type: integer }
+            required: [vehicleType, count]
+        topSpecialties:
+          type: array
+          items:
+            type: object
+            properties:
+              specialty: { type: string }
+              count: { type: integer }
+            required: [specialty, count]
+      required: [totalMechanics, onlineMechanics, pendingReports, resolvedReports, topVehicleTypes, topSpecialties]

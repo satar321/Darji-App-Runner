@@ -2,7 +2,7 @@ import { Link } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
-import { Wrench } from "lucide-react";
+import logoUrl from "@assets/Messenger_creation_9C8FD2C0-BB5B-43E9-BBF3-7584AF55100B_1777279289084.png";
 
 export function Header() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -11,9 +11,7 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between max-w-7xl">
         <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
-          <div className="bg-primary p-1.5 rounded-lg">
-            <Wrench className="h-5 w-5 text-primary-foreground" />
-          </div>
+          <img src={logoUrl} alt="دارجي" className="h-10 w-10 object-contain" />
           <span className="font-bold text-xl text-primary">دارجي</span>
         </Link>
         

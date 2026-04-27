@@ -8,9 +8,48 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+      #darji-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f7f3ec;
+        transition: opacity 400ms ease;
+      }
+      #darji-splash img {
+        width: min(70vw, 320px);
+        height: auto;
+        animation: darji-pulse 1.6s ease-in-out infinite;
+      }
+      #darji-splash.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      @keyframes darji-pulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(0.96); opacity: 0.85; }
+      }
+    </style>
   </head>
   <body>
+    <div id="darji-splash">
+      <img src="./darji-logo.png" alt="دارجي" />
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.getElementById('darji-splash');
+          if (s) {
+            s.classList.add('hidden');
+            setTimeout(function () { s.remove(); }, 500);
+          }
+        }, 600);
+      });
+    </script>
   </body>
 </html>

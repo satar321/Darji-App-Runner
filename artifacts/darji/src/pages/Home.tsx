@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MechanicCard } from "@/components/MechanicCard";
+import { InstallPwaButton } from "@/components/InstallPwaButton";
 import { useListMechanics } from "@workspace/api-client-react";
 import { VEHICLE_TYPES } from "@/lib/constants";
 
@@ -57,6 +58,10 @@ export default function Home() {
               بحث
             </Button>
           </form>
+
+          <div className="mt-4">
+            <InstallPwaButton />
+          </div>
         </div>
       </section>
 
